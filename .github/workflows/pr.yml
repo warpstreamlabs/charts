@@ -2,9 +2,17 @@ name: Lint & Test Charts
 
 on: pull_request
 
+permissions:
+  contents: read
+
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    # Use prod only for branches in this repo or an org member's own fork.
+    runs-on: &chart-runner >-
+      ${{ (github.event.pull_request.head.repo.full_name == github.repository ||
+           (github.event.pull_request.author_association == 'MEMBER' &&
+            github.event.pull_request.head.repo.owner.login == github.event.pull_request.user.login))
+          && fromJSON('["self-hosted", "linux", "x64", "prod", "8c16g-p"]') || 'ubuntu-latest' }}
     outputs:
       changed: ${{ steps.list-changed.outputs.changed }}
       all: ${{ steps.list-changed.outputs.all }}
@@ -49,7 +57,7 @@ jobs:
   # Wait here (in parallel with lint) so the sharded kind tests do not start
   # until the tags in Chart.yaml are pullable.
   wait-for-images:
-    runs-on: ubuntu-latest
+    runs-on: *chart-runner
     timeout-minutes: 60
     steps:
       - name: Checkout
@@ -60,7 +68,7 @@ jobs:
         run: python3 ./hack/ci/scripts/wait-for-images.py
 
   test:
-    runs-on: ubuntu-latest
+    runs-on: *chart-runner
     needs: [lint, wait-for-images]
     if: needs.lint.outputs.changed
     strategy:
@@ -79,6 +87,14 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: 3.13
+
+      - name: Install test utilities
+        if: runner.environment == 'self-hosted'
+        run: |
+          if ! command -v envsubst || ! command -v uuidgen; then
+            sudo apt-get update
+            sudo apt-get install -y gettext-base uuid-runtime
+          fi
 
       - name: Create Playground Account for Tests
         run: |
@@ -167,6 +183,11 @@ jobs:
           ref: sharding
           fetch-depth: 0
           path: chart-testing
+
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.x'
+          cache: false
             
       - name: Install Chart Testing
         run: |
