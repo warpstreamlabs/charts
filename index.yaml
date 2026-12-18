@@ -4,6 +4,25 @@ entries:
   - annotations:
       appVersionStable: v852
     apiVersion: v2
+    appVersion: v868
+    created: "2026-12-18T19:00:25.193881748Z"
+    description: WarpStream Agent for Kubernetes.
+    digest: 826b671fb69b5f977250ae14ee0ba8641afad821497934137a144c058342f90f
+    home: https://docs.warpstream.com/warpstream/
+    icon: https://avatars.githubusercontent.com/u/132156278
+    maintainers:
+    - email: founders@warpstreamlabs.com
+      name: WarpStream
+    name: warpstream-agent
+    sources:
+    - https://github.com/warpstreamlabs/charts/warpstream-agent
+    type: application
+    urls:
+    - https://github.com/warpstreamlabs/charts/releases/download/warpstream-agent-1.0.118/warpstream-agent-1.0.118.tgz
+    version: 1.0.118
+  - annotations:
+      appVersionStable: v852
+    apiVersion: v2
     appVersion: v867
     created: "2026-12-18T00:28:00.070977307Z"
     description: WarpStream Agent for Kubernetes.
@@ -7437,4 +7456,4 @@ entries:
     urls:
     - https://github.com/warpstreamlabs/charts/releases/download/warpstream-benchmark-0.1.0/warpstream-benchmark-0.1.0.tgz
     version: 0.1.0
-generated: "2026-12-18T00:28:00.072508124Z"
+generated: "2026-12-18T19:00:25.194729731Z"
